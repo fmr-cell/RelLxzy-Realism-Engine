@@ -27,13 +27,18 @@ jobs:
       - name: Extract Project
         run: |
           unzip -o RelLxzy_Realism_Engine_Project.zip -d extracted
-          cp -r extracted/. .
+
+      - name: Find Gradle Project
+        run: |
+          find extracted -name settings.gradle.kts
+          PROJECT_DIR=$(dirname "$(find extracted -name settings.gradle.kts | head -n 1)")
+          echo "PROJECT_DIR=$PROJECT_DIR" >> $GITHUB_ENV
 
       - name: Build APK
-        run: gradle assembleDebug
+        run: gradle -p "$PROJECT_DIR" assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: RelLxzy-Realism-Engine
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: extracted/**/app/build/outputs/apk/debug/app-debug.apk
